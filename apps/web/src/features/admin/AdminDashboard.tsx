@@ -27,7 +27,7 @@ export interface AdminPlayerRecord {
 const DEFAULT_SIMULATED_PLAYERS: AdminPlayerRecord[] = [
   {
     id: 'a0000000-0000-0000-0000-000000000001',
-    email: 'admin@email.com',
+    email: 'lead.admin@example.com',
     display_name: 'Lead Admin',
     role: 'Admin',
     status: 'Active',
@@ -524,7 +524,7 @@ export function AdminDashboard() {
     const data = {
       version: '1.0',
       exported_at: new Date().toISOString(),
-      exported_by: authUser?.email || 'admin@email.com',
+      exported_by: authUser?.email || 'unknown',
       players_count: players.length,
       players,
     };
@@ -728,7 +728,7 @@ export function AdminDashboard() {
                   <span className="status-dot green" />
                 </div>
                 <div className="admin-card-value" style={{ fontSize: '15px' }}>
-                  {authUser?.email || 'admin@email.com'}
+                  {authUser?.email || 'Signed-in admin'}
                 </div>
                 <p className="admin-card-desc">
                   Active role: <strong style={{ color: 'var(--signal)' }}>Admin</strong> (Master Pass unlocked)
