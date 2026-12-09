@@ -11,7 +11,9 @@ permissions:
 jobs:
   check:
     name: Typecheck, tests, e2e
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright 1.56 can't install Chromium on.
+    # Move back to ubuntu-latest once @playwright/test is on a release that supports 26.04.
+    runs-on: ubuntu-24.04
     # The e2e suite alone takes ~20 min on one worker.
     # shortcut: one long job; shard Playwright across a matrix if it passes ~35 min.
     timeout-minutes: 45
