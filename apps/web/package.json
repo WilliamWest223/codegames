@@ -29,7 +29,7 @@
     "@fontsource/instrument-serif": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
     "@supabase/supabase-js": "^2.120.0",
-    "marked": "^16.0.0",
+    "marked": "^18.1.1",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
