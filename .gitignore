@@ -94,3 +94,7 @@ playwright/.cache/
 
 # Local AI handoff file (never committed)
 GEMINI.md
+
+# project-scaffold
+!.env.example
+.hnic/
