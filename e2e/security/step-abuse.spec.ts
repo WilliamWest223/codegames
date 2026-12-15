@@ -26,7 +26,10 @@ async function exercise(page: Page): Promise<number> {
   const elapsed = Date.now() - started;
   await page.getByRole('button', { name: 'First step' }).click({ timeout: 20_000 });
   for (let i = 0; i < 12; i++) await page.keyboard.press('ArrowRight');
-  await page.getByRole('button', { name: 'Last step' }).click({ timeout: 20_000 });
+  // Short traces reach the end within 12 presses, and then "Last step" is (correctly) disabled.
+  const last = page.getByRole('button', { name: 'Last step' });
+  if (await last.isEnabled()) await last.click({ timeout: 20_000 });
+  await expect(last, 'the step view still responds and ends on the last step').toBeDisabled({ timeout: 20_000 });
   return elapsed;
 }
 
