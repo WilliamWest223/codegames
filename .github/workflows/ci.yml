@@ -55,7 +55,7 @@ jobs:
   gitleaks:
     name: Secret scan and mirror dry run
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,3 +75,17 @@ jobs:
       - name: Scan the mirror dry-run export for secrets
         if: hashFiles('mirror.allowlist') != ''
         run: gitleaks dir --redact --no-banner --verbose "$RUNNER_TEMP/export"
+      # The public repo runs this same CI without api/ and supabase/ (denylisted): make sure
+      # the export still installs, typechecks and lints on its own (it failed with TS5058 before).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: hashFiles('mirror.allowlist') != ''
+        with:
+          node-version: 22
+      - name: Typecheck and lint the mirror dry-run export
+        if: hashFiles('mirror.allowlist') != ''
+        working-directory: ${{ runner.temp }}/export
+        run: |
+          npm ci --ignore-scripts
+          npm run typecheck
+          npm run lint
+          npm run check:sinks

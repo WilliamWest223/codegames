@@ -29,7 +29,7 @@
     "@playwright/test": "^1.66.0",
     "eslint": "^10.17.0",
     "simple-git-hooks": "^2.14.0",
-    "typescript-eslint": "^8.71.2"
+    "typescript-eslint": "^8.76.0"
   },
   "simple-git-hooks": {
     "pre-commit": "command -v gitleaks >/dev/null 2>&1 || { echo 'gitleaks is not installed. Install it with: brew install gitleaks' >&2; exit 1; }; gitleaks git --pre-commit --staged --redact --no-banner && npm run typecheck"

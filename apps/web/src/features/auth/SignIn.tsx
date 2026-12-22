@@ -8,6 +8,29 @@ interface SignInProps {
   onSuccess?: () => void;
 }
 
+/** Minimal client shape `verifySignupCode` needs (keeps it unit-testable). */
+export interface OtpClient {
+  auth: {
+    verifyOtp: (params: { email: string; token: string; type: 'signup' | 'email' }) => PromiseLike<{
+      data: { session?: unknown } | null;
+      error: { message: string } | null;
+    }>;
+  };
+}
+
+/**
+ * Verifies a sign-up code, retrying as an email OTP if the signup type is refused. Returns the
+ * session from whichever call succeeded (the first call's data is empty when it failed), or the
+ * first error.
+ */
+export async function verifySignupCode(client: OtpClient, email: string, token: string): Promise<{ session: unknown; error: string | null }> {
+  const first = await client.auth.verifyOtp({ email, token, type: 'signup' });
+  if (!first.error) return { session: first.data?.session ?? null, error: null };
+  const retry = await client.auth.verifyOtp({ email, token, type: 'email' });
+  if (retry.error) return { session: null, error: first.error.message };
+  return { session: retry.data?.session ?? null, error: null };
+}
+
 export function SignIn({ onSuccess }: SignInProps) {
   const [tab, setTab] = useState<'signin' | 'signup'>('signin');
   const [email, setEmail] = useState('');
@@ -175,7 +198,7 @@ export function SignIn({ onSuccess }: SignInProps) {
 
       // One-time verification email sent
       setAwaitingVerification(true);
-      setSuccessMsg(`Verification code sent to ${cleanEmail}. Please enter the 6-digit code below to activate your account.`);
+      setSuccessMsg(`Verification code sent to ${cleanEmail}. Please enter the code below to activate your account.`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to create account');
     } finally {
@@ -183,7 +206,7 @@ export function SignIn({ onSuccess }: SignInProps) {
     }
   };
 
-  // Verify the 6-digit code for account activation
+  // Verify the emailed code for account activation
   const handleVerifyOtp = async (e: FormEvent) => {
     e.preventDefault();
     const cleanToken = sanitizeInput(otpToken);
@@ -195,26 +218,13 @@ export function SignIn({ onSuccess }: SignInProps) {
     setError(null);
 
     try {
-      const { data, error: verifyError } = await supabase.auth.verifyOtp({
-        email: cleanEmail,
-        token: cleanToken,
-        type: 'signup',
-      });
-
+      const { session, error: verifyError } = await verifySignupCode(supabase, cleanEmail, cleanToken);
       if (verifyError) {
-        // Fallback retry with email type
-        const retry = await supabase.auth.verifyOtp({
-          email: cleanEmail,
-          token: cleanToken,
-          type: 'email',
-        });
-        if (retry.error) {
-          setError(verifyError.message);
-          return;
-        }
+        setError(verifyError);
+        return;
       }
 
-      if (data?.session) {
+      if (session) {
         try {
           await supabase.rpc('confirm_age', {});
         } catch {
@@ -407,11 +417,11 @@ export function SignIn({ onSuccess }: SignInProps) {
           </form>
         )}
 
-        {/* One-time 6-digit verification code input */}
+        {/* One-time verification code input */}
         {awaitingVerification && (
           <form onSubmit={handleVerifyOtp} className="auth-otp-box">
             <label htmlFor="auth-otp" className="auth-form-label" style={{ textAlign: 'center' }}>
-              Enter 6-digit code from your email:
+              Enter the code from your email:
             </label>
             <input
               id="auth-otp"

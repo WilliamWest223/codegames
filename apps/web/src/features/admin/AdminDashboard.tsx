@@ -127,6 +127,68 @@ export async function callAdminRpc(
   }
 }
 
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+const nonNegative = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+
+/** Shown for players who never set a display name (the RPC returns null for them). */
+export const UNNAMED_PLAYER = '(unnamed)';
+
+/**
+ * Turns one `admin_list_players` row into the dashboard's record. The server sends lowercase
+ * `role` ('admin'/'player') and `status` ('active'/'suspended'), a nullable `display_name`, and
+ * no email, XP or solve count; returns null for a row without an id.
+ */
+export function normalizePlayerRow(row: unknown): AdminPlayerRecord | null {
+  if (!row || typeof row !== 'object') return null;
+  const r = row as Record<string, unknown>;
+  const id = str(r.id);
+  if (!id) return null;
+  return {
+    id,
+    email: str(r.email),
+    display_name: str(r.display_name).trim() || UNNAMED_PLAYER,
+    role: str(r.role).toLowerCase() === 'admin' ? 'Admin' : 'Player',
+    status: str(r.status).toLowerCase() === 'suspended' ? 'Suspended' : 'Active',
+    created_at: str(r.created_at),
+    xp: nonNegative(r.xp),
+    completed_levels: nonNegative(r.completed_levels),
+  };
+}
+
+/** Loads the player directory; on failure returns an error message and no players (never fake ones). */
+export async function loadPlayerRecords(client: RpcClient): Promise<{ players: AdminPlayerRecord[]; error: string | null }> {
+  try {
+    const { data, error } = await client.rpc('admin_list_players');
+    if (error) return { players: [], error: error.message || 'request_failed' };
+    if (!Array.isArray(data)) return { players: [], error: 'unexpected_response' };
+    return { players: data.map(normalizePlayerRow).filter((p): p is AdminPlayerRecord => p !== null), error: null };
+  } catch (e: unknown) {
+    return { players: [], error: e instanceof Error && e.message ? e.message : 'request_failed' };
+  }
+}
+
+/** The role a toggle switches to, and the lowercase value `admin_set_user_role` expects. */
+export function toggledRole(current: AdminPlayerRecord['role'] | undefined): { role: AdminPlayerRecord['role']; p_role: 'admin' | 'player' } {
+  return current === 'Admin' ? { role: 'Player', p_role: 'player' } : { role: 'Admin', p_role: 'admin' };
+}
+
+/** The status a toggle switches to, and the lowercase value `admin_set_user_status` expects. */
+export function toggledStatus(current: AdminPlayerRecord['status'] | undefined): { status: AdminPlayerRecord['status']; p_status: 'active' | 'suspended' } {
+  return current === 'Active' ? { status: 'Suspended', p_status: 'suspended' } : { status: 'Active', p_status: 'active' };
+}
+
+/** Up to two initials for the avatar. */
+export function playerInitials(name: string | null | undefined): string {
+  return (
+    (name ?? '')
+      .split(' ')
+      .map((n) => n.match(/[\p{L}\p{N}]/u)?.[0] ?? '')
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'P'
+  );
+}
+
 export function applyPlayerPatch(
   players: AdminPlayerRecord[],
   id: string,
@@ -171,7 +233,9 @@ export function AdminDashboard() {
   }
 
   // Tab 2: Players state
-  const [players, setPlayers] = useState<AdminPlayerRecord[]>(DEFAULT_SIMULATED_PLAYERS);
+  // Simulation rows only when there is no backend at all (local demo); never as a stand-in for a failed load.
+  const [players, setPlayers] = useState<AdminPlayerRecord[]>(isSupabaseConfigured ? [] : DEFAULT_SIMULATED_PLAYERS);
+  const [playersError, setPlayersError] = useState<string | null>(null);
   const [searchFilter, setSearchFilter] = useState('');
   const [loadingPlayers, setLoadingPlayers] = useState(false);
 
@@ -382,16 +446,9 @@ export function AdminDashboard() {
   const loadPlayers = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       setLoadingPlayers(true);
-      try {
-        const { data, error } = await supabase.rpc('admin_list_players');
-        if (!error && Array.isArray(data) && data.length > 0) {
-          setPlayers(data as AdminPlayerRecord[]);
-          setLoadingPlayers(false);
-          return;
-        }
-      } catch {
-        // Fallback to local simulation data
-      }
+      const result = await loadPlayerRecords(supabase);
+      setPlayers(result.players);
+      setPlayersError(result.error);
       setLoadingPlayers(false);
     }
   }, []);
@@ -424,8 +481,8 @@ export function AdminDashboard() {
     if (!q) return players;
     return players.filter(
       (p) =>
-        p.display_name.toLowerCase().includes(q) ||
-        p.email.toLowerCase().includes(q) ||
+        (p.display_name ?? '').toLowerCase().includes(q) ||
+        (p.email ?? '').toLowerCase().includes(q) ||
         p.role.toLowerCase().includes(q) ||
         p.status.toLowerCase().includes(q)
     );
@@ -454,25 +511,23 @@ export function AdminDashboard() {
   };
 
   const handleToggleRole = (playerId: string) => {
-    const nextRole: 'Admin' | 'Player' =
-      players.find((p) => p.id === playerId)?.role === 'Admin' ? 'Player' : 'Admin';
+    const next = toggledRole(players.find((p) => p.id === playerId)?.role);
     return runPlayerAction(
       playerId,
-      { role: nextRole },
+      { role: next.role },
       'admin_set_user_role',
-      { p_user_id: playerId, p_role: nextRole.toLowerCase() },
+      { p_user_id: playerId, p_role: next.p_role },
       'Player role successfully updated.'
     );
   };
 
   const handleToggleStatus = (playerId: string) => {
-    const nextStatus: 'Active' | 'Suspended' =
-      players.find((p) => p.id === playerId)?.status === 'Active' ? 'Suspended' : 'Active';
+    const next = toggledStatus(players.find((p) => p.id === playerId)?.status);
     return runPlayerAction(
       playerId,
-      { status: nextStatus },
+      { status: next.status },
       'admin_set_user_status',
-      { p_user_id: playerId, p_status: nextStatus.toLowerCase() },
+      { p_user_id: playerId, p_status: next.p_status },
       'Player account status updated.'
     );
   };
@@ -541,8 +596,8 @@ export function AdminDashboard() {
     const rows = players.map((p) =>
       [
         p.id,
-        `"${p.email}"`,
-        `"${p.display_name.replace(/"/g, '""')}"`,
+        `"${(p.email ?? '').replace(/"/g, '""')}"`,
+        `"${(p.display_name ?? '').replace(/"/g, '""')}"`,
         p.role,
         p.status,
         p.created_at,
@@ -989,7 +1044,13 @@ export function AdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {filteredPlayers.length === 0 ? (
+                {playersError ? (
+                  <tr>
+                    <td colSpan={6} role="alert" style={{ textAlign: 'center', padding: '32px', color: 'var(--danger)' }}>
+                      Could not load players: {playersError}. Use Refresh to try again.
+                    </td>
+                  </tr>
+                ) : filteredPlayers.length === 0 ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                       No players match the search criteria.
@@ -997,12 +1058,7 @@ export function AdminDashboard() {
                   </tr>
                 ) : (
                   filteredPlayers.map((player) => {
-                    const initials = player.display_name
-                      .split(' ')
-                      .map((n) => n[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase() || 'P';
+                    const initials = playerInitials(player.display_name);
 
                     return (
                       <tr key={player.id}>
@@ -1011,7 +1067,7 @@ export function AdminDashboard() {
                             <div className="player-avatar">{initials}</div>
                             <div className="player-name-email">
                               <span className="player-name">{player.display_name}</span>
-                              <span className="player-email">{player.email}</span>
+                              {player.email && <span className="player-email">{player.email}</span>}
                             </div>
                           </div>
                         </td>
@@ -1030,7 +1086,7 @@ export function AdminDashboard() {
                         </td>
                         <td>
                           <span style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-code)' }}>
-                            {player.created_at.slice(0, 10)}
+                            {(player.created_at ?? '').slice(0, 10)}
                           </span>
                         </td>
                         <td>
