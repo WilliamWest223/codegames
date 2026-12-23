@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYABLE_LANGUAGES, levelLanguages, type Level } from '@codegames/shared';
 import { parseGrid, parsonsLines } from '@codegames/runtime';
-import { ancestors, conceptLanguages, concepts, levels, localize } from '../src';
+import { ancestors, conceptLanguages, concepts, isSecurityRegion, levels, localize } from '../src';
 
 const conceptById = new Map(concepts.map((c) => [c.id, c]));
 const playable = concepts.filter((c) => !c.comingSoon);
 
 /** Minimum reinforced concepts for integrate/challenge levels, by region (docs/concept-ideas.md §8.1). */
 function regionMinimum(region: number): number {
-  if (region === 0 || region === 10) return 0;
+  if (region === 0 || isSecurityRegion(region)) return 0;
   if (region <= 2) return 2;
   if (region <= 4) return 3;
   if (region <= 7) return 4;
@@ -17,7 +17,7 @@ function regionMinimum(region: number): number {
 
 /** Earlier regions a level must draw from (§8.1). */
 function earlierRegionsRequired(region: number): number {
-  if (region === 0 || region === 10) return 0;
+  if (region === 0 || isSecurityRegion(region)) return 0;
   if (region <= 2) return 1;
   if (region <= 4) return 2;
   return 3;

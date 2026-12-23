@@ -200,6 +200,10 @@ textarea {
 }
 
 /* ── Markdown Editorial Typography ───────────────── */
+.markdown table {
+  margin-bottom: var(--space-3, 12px);
+}
+
 .markdown p {
   margin: 0 0 12px;
 }

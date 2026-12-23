@@ -79,3 +79,33 @@ test('Play it on the Vault lets you log in to your own vault', async ({ page }) 
   await expect(page.locator('.play-screen')).toContainText('Welcome, ana. The vault opens.');
   await expect(page.locator('.play-screen')).toContainText('the treasure is under the old oak');
 });
+
+test('the labs open after the Vault, and both need the conduct quest', async ({ page }) => {
+  await pickLanguage(page, 'Cybersecurity');
+  await seedCompleted(page, 'cybersecurity', BEFORE_VAULT);
+  await page.goto('/play/range-conduct-1');
+  await expect(page.getByRole('heading', { name: /locked/ })).toBeVisible();
+
+  await seedCompleted(page, 'cybersecurity', ['boss-security']);
+  await page.goto('/play/lab-output-encoding-1');
+  await expect(page.getByRole('heading', { name: /locked/ })).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Cyber Range Labs' })).toBeVisible();
+  await expect(page.locator('.map-continue')).toContainText('Rules of Engagement');
+});
+
+for (const id of ['lab-output-encoding-3', 'lab-access-control-3']) {
+  test(`${id}: the unfixed app fails and the fix passes`, async ({ page }) => {
+    const level = levels.find((l) => l.id === id);
+    if (level?.game !== 'build-it') throw new Error(`${id} is not a build-it level`);
+    await pickLanguage(page, 'Cybersecurity');
+    await seedCompleted(page, 'cybersecurity', [...BEFORE_VAULT, 'boss-security', 'range-conduct', level.conceptId]);
+    await page.goto(`/play/${id}`);
+    await page.getByRole('button', { name: /Check/ }).click();
+    await expect(page.getByText('1/5 passed')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await typeCode(page, level.solution.python!);
+    await page.getByRole('button', { name: /Check/ }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
+}

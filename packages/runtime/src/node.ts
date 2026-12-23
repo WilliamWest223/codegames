@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { loadPyodide, type PyodideInterface } from 'pyodide';
 import { runJavaScript } from './javascript';
 import { runPython } from './python';
-import type { Executor } from './grade';
+import type { Executor } from './run-tests';
 
 let instance: Promise<PyodideInterface> | undefined;
 

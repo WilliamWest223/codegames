@@ -113,6 +113,13 @@ export const glossary: GlossaryTerm[] = [
   { term: 'Lockout', conceptId: 'boss-security', definition: 'Refusing more login attempts after too many wrong ones. It turns brute force from minutes into years.' },
   { term: 'Allow-list', conceptId: 'input-validation', definition: 'Accepting only input that matches a known-good pattern (like "3 to 12 letters or digits"). Safer than trying to list every bad thing.' },
   { term: 'Block-list', conceptId: 'input-validation', definition: 'Rejecting input that contains known-bad things. Easy to get around, because there is always a bad thing nobody listed.' },
+  { term: 'Test scope', conceptId: 'range-conduct', definition: 'The exact list of systems a security tester has written permission to test. Everything else is off limits.' },
+  { term: 'Responsible disclosure', conceptId: 'range-conduct', definition: 'Telling the owner about a security problem privately, with a fix, and giving them time to repair it before it becomes public.' },
+  { term: 'Cross-site scripting (XSS)', conceptId: 'lab-output-encoding', definition: 'A hole that lets one visitor put code into a page that runs in another visitor\'s browser.' },
+  { term: 'Escaping', conceptId: 'lab-output-encoding', definition: 'Swapping special characters for codes, so outside text is shown as text and never treated as part of the page.' },
+  { term: 'Authorization', conceptId: 'lab-access-control', definition: 'Deciding what a person may do. It is separate from authentication, which is checking who they are.' },
+  { term: 'IDOR', conceptId: 'lab-access-control', definition: 'Insecure direct object reference: reaching someone else\'s data just by changing a number or name in a request.' },
+  { term: 'Least privilege', conceptId: 'lab-access-control', definition: 'Giving each person or program only the access it needs, and nothing more.' },
   // Region 6: Algorithms. `conceptId` is the concept of the first level that uses the term.
   { term: 'Big O', conceptId: 'big-o', definition: 'A way to say how the number of steps grows with the input size *n*: O(n) doubles when the input doubles, O(n²) quadruples, O(log n) barely moves. It ignores constants and asks only about the shape of the growth.' },
   { term: 'Linear search', conceptId: 'linear-search', definition: 'Looking at items from the front, one by one, until you find a match or run out. Simple, works on any list, and takes up to *n* checks.' },

@@ -4,7 +4,7 @@ Learn to code from the ground up by playing games.
 
 CodeGames teaches **Python** and **JavaScript** from "Hello, World!" through data structures, algorithms, and defensive security, through interactive games where **the code is the game**. Everything runs directly in your browser with zero server lag, works 100% offline by default, and preserves your progress locally with optional cross-device cloud sync.
 
-> **Status:** Python & JavaScript, Regions 0–7 (238 levels per language, Green & Blue belts), plus the **Web Pages side quest** (13 levels manipulating a live DOM in JS), the **Security side quest** (13 levels on defensive fundamentals, hashing, ciphers, and The Vault boss), and two **Creator Workshops** (custom Hangman word lists and Text Adventure engines).
+> **Status:** Python & JavaScript, Regions 0–7 (238 levels per language, Green & Blue belts), plus the **Web Pages side quest** (13 levels manipulating a live DOM in JS), the **Security side quest** (13 levels on defensive fundamentals, hashing, ciphers, and The Vault boss), the first two **Cyber Range Labs** (9 levels: rules of engagement, then fixing XSS and IDOR in fictional apps), and two **Creator Workshops** (custom Hangman word lists and Text Adventure engines).
 
 ## Key Features
 

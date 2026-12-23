@@ -97,6 +97,23 @@ SHORTCUTS.push(
   editedSolution('boss-security', 'javascript', [['    failures.push(name);\n', '    if (!SHADOW.some((line) => line.split(":")[0] === name)) {\n      console.log("No such user.");\n      continue;\n    }\n    failures.push(name);\n']], 'different message for an unknown user'),
 );
 
+// Cyber range labs (docs/specs/cyber-range-labs.md)
+for (const language of ['python', 'javascript'] as const) {
+  const py = language === 'python';
+  SHORTCUTS.push(
+    editedSolution('range-conduct-2', language, [py ? ['rule[1:]', 'rule[2:]'] : ['rule.slice(1)', 'rule.slice(2)']], 'forgets the dot in a wildcard rule'),
+    editedSolution('lab-output-encoding-3', language, [py ? [`    text = text.replace('"', "&quot;")\n`, ''] : [`    .replaceAll('"', "&quot;")\n`, '']], 'leaves the attribute quote alone'),
+    editedSolution('lab-output-encoding-3', language, [py ? ['escape_html(item)', 'item'] : ['escapeHtml(item)', 'item']], 'trusts stored names'),
+    editedSolution('lab-output-encoding-3', language, [py ? ['"&lt;"', '""'] : ['"&lt;"', '""']], 'deletes characters instead of escaping'),
+    editedSolution('lab-access-control-3', language, [py ? ['not allowed(', 'action == "READ" and not allowed('] : ['!allowed(', '(action === "READ" && !allowed('], ...(py ? [] : [['note[1])) {', 'note[1]))) {'] as [string, string]])], 'checks READ only'),
+    editedSolution('lab-access-control-3', language, [py ? ['["READ", "DELETE"]', '["READ", "EDIT", "DELETE"]'] : ['["READ", "DELETE"]', '["READ", "EDIT", "DELETE"]']], 'lets the captain edit'),
+  );
+}
+SHORTCUTS.push(
+  editedSolution('lab-access-control-3', 'python', [['        if not word.startswith("as="):\n            words.append(word)', '        if word.startswith("as="):\n            signed_in = word[3:]\n        else:\n            words.append(word)']], 'trusts as=NAME'),
+  editedSolution('lab-access-control-2', 'python', [[' and (note[1] == user or user == "captain"):\n            return note[2]', ':\n            if note[1] == user or user == "captain":\n                return note[2]\n            return "Forbidden."']], 'reveals that the note exists'),
+);
+
 /** Correct answers written differently from the model solution: each must pass (round 5). */
 const MUST_PASS: { id: string; language: 'python' | 'javascript'; code: string; modify?: boolean; why: string }[] = [
   { id: 'functions-4', language: 'python', code: "def row(char, n):\n    line = \"\"\n    for i in range(n):\n        line += char\n    print(line)\n\ndef triangle(n):\n    for i in range(1, n + 1):\n        row(char=\"*\", n=i)\n\nn = int(input())\ntriangle(n)", why: "keyword arguments in the call to row" },

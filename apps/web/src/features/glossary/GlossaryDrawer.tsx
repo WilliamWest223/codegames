@@ -1,7 +1,7 @@
 import { useModalFocus } from '../../components/useModalFocus';
 import { createPortal } from 'react-dom';
 import { useMemo, useRef, useState } from 'react';
-import { concepts, glossary, localize } from '@codegames/curriculum';
+import { concepts, glossary, isSecurityRegion, localize } from '@codegames/curriculum';
 import type { PlayableLanguage } from '@codegames/shared';
 import { Markdown } from '../../lib/markdown';
 import { useMastery } from '../progress/useMastery';
@@ -27,7 +27,7 @@ export function GlossaryDrawer({ language, onClose }: { language: PlayableLangua
     return glossary.map((t) => {
       const concept = concepts.find((c) => c.id === t.conceptId);
       const isLearned = ['practiced', 'proficient'].includes(mastery[t.conceptId] ?? 'locked');
-      const isSecurity = concept?.region === 10;
+      const isSecurity = isSecurityRegion(concept?.region);
       return {
         ...t,
         term: localize(t.term, langKey),

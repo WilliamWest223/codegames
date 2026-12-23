@@ -74,6 +74,11 @@ export const concepts: Concept[] = [
   { id: 'input-validation', title: 'Trust No Input', summary: 'Allow-lists, username rules and fake links.', canDo: 'Check input against an allow-list and clear rules, and reject anything that does not fit', region: 10, requires: ['encoding'], sideQuest: true },
   { id: 'boss-security', title: 'Boss: The Vault', summary: 'A login vault with lockout and a hidden secret.', region: 10, requires: ['ciphers', 'passwords', 'input-validation'], boss: true, sideQuest: true },
 
+  // Cyber Range Labs (region 11, docs/specs/cyber-range-labs.md). The conduct quest gates both labs.
+  { id: 'range-conduct', title: 'Rules of Engagement', summary: 'Permission, scope and a report that helps.', canDo: 'Check that a target is in scope before testing it, and write a report that says how to fix the problem', region: 11, requires: ['boss-security'], sideQuest: true },
+  { id: 'lab-output-encoding', title: 'Lab 1: The Echoing Search', summary: 'Stop outside text from becoming part of the page.', canDo: 'Fix cross-site scripting by escaping every outside value where it is output', region: 11, requires: ['range-conduct'], sideQuest: true },
+  { id: 'lab-access-control', title: 'Lab 2: Crew Notes', summary: 'Check who is asking, every time.', canDo: 'Fix a service that hands out other people\'s data by checking the signed-in user on every request', region: 11, requires: ['range-conduct'], sideQuest: true },
+
   // Region 6: Algorithms (docs/specs/regions6-8.md Part A). Counting steps first, then the
   // classic searching, sorting and lookup patterns, and the first linked structure.
   { id: 'big-o', title: 'Counting Steps', summary: 'How work grows with input size: n, n² and log n.', canDo: 'Count the steps a loop or nested loop takes, and say how the count grows when the input doubles', region: 6, requires: ['boss-5'] },
@@ -118,4 +123,9 @@ export const REGION_NAMES: Record<number, string> = {
   7: 'Data Structures',
   8: 'Side Quest: Web Pages',
   10: 'Cyber Range: Security Operations',
+  11: 'Cyber Range Labs',
 };
+
+/** Regions of the Cybersecurity track. The programming languages never show them. */
+const SECURITY_REGIONS: readonly number[] = [10, 11];
+export const isSecurityRegion = (region: number | undefined): boolean => region !== undefined && SECURITY_REGIONS.includes(region);

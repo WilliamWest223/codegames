@@ -1,7 +1,7 @@
 // apps/web/src/features/admin/AdminDashboard.tsx
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { concepts, levels, REGION_NAMES } from '@codegames/curriculum';
+import { concepts, isSecurityRegion, levels, REGION_NAMES } from '@codegames/curriculum';
 import { levelLanguages, type PlayableLanguage } from '@codegames/shared';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { executorFor } from '../../engine';
@@ -98,6 +98,7 @@ const ALL_REGIONS = [
   { id: 7, name: 'Region 7: ' + REGION_NAMES[7] },
   { id: 8, name: 'Region 8: ' + REGION_NAMES[8] },
   { id: 10, name: 'Region 10: ' + REGION_NAMES[10] },
+  { id: 11, name: 'Region 11: ' + REGION_NAMES[11] },
 ];
 
 /** Minimal client shape needed to call an RPC (keeps helpers unit-testable). */
@@ -623,7 +624,7 @@ export function AdminDashboard() {
     return levels.filter(
       (l) =>
         regionConceptIds.includes(l.conceptId) &&
-        (teleportLang === 'cybersecurity' ? l.conceptId.includes('security') || teleportRegion === 10 : levelLanguages(l).includes(teleportLang))
+        (teleportLang === 'cybersecurity' ? isSecurityRegion(teleportRegion) : levelLanguages(l).includes(teleportLang))
     );
   }, [regionConceptIds, teleportLang, teleportRegion]);
 
@@ -1466,7 +1467,7 @@ export function AdminDashboard() {
                 <span>Quick Level Teleporter</span>
               </h3>
               <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-                Instantly jump to any curriculum level across all 10 regions and languages.
+                Instantly jump to any curriculum level across all 11 regions and languages.
               </p>
 
               <div className="teleporter-controls">
@@ -1487,7 +1488,7 @@ export function AdminDashboard() {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', marginBottom: '4px' }}>
-                    Region (10 Regions)
+                    Region (11 Regions)
                   </label>
                   <select
                     className="teleporter-select"

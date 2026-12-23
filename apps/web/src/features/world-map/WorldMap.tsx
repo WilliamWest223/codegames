@@ -27,7 +27,7 @@ export function WorldMap({ language }: { language: PlayableLanguage }) {
   const levelsDone = levels.filter((l) => completed[l.id]).length;
   const starsEarned = levels.reduce((sum, l) => sum + (completed[l.id] ? (completed[l.id]!.stars ?? 1) : 0), 0);
   const isSec = language === 'cybersecurity';
-  const regions = [...new Set(playable.filter((c) => isSec ? c.region === 10 : !c.sideQuest).map((c) => c.region))].sort((a, b) => a - b);
+  const regions = [...new Set(playable.filter((c) => isSec || !c.sideQuest).map((c) => c.region))].sort((a, b) => a - b);
   // A side quest appears once any of its concepts opens, right after the region that gates it.
   const sideQuests = isSec ? [] : [...new Set(playable.filter((c) => c.sideQuest).map((c) => c.region))]
     .filter((region) => playable.some((c) => c.region === region && mastery[c.id] !== 'locked'))

@@ -31,6 +31,7 @@
   max-height: 240px;
   overflow: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .out-console pre.is-empty {
   color: var(--text-faint);
@@ -88,6 +89,7 @@
   border-radius: var(--radius-sm);
   background: var(--well);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 13px;
 }
 .out-label {
@@ -191,6 +193,7 @@
   border-radius: var(--radius-sm);
   background: var(--well);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .out-diff-mark {
   background: var(--danger);

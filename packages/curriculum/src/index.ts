@@ -9,10 +9,11 @@ import { region6Levels } from './levels/region6';
 import { region7Levels } from './levels/region7';
 import { region8Levels } from './levels/region8';
 import { sideSecurityLevels } from './levels/side-security';
+import { cyberRangeLevels } from './levels/cyber-range';
 
-import { concepts } from './concepts';
+import { concepts, isSecurityRegion } from './concepts';
 
-export { concepts, REGION_NAMES } from './concepts';
+export { concepts, REGION_NAMES, isSecurityRegion } from './concepts';
 export { HANGMAN_WORDS, hangmanWithWords } from './levels/region3/shared';
 export { ADVENTURE_WORLD, adventureWithWorld } from './levels/region4/shared';
 export * from './mastery';
@@ -60,7 +61,7 @@ function rejectDummyLoops(level: Level): Level {
 }
 
 /** All levels, in play order within each concept. */
-export const levels: Level[] = [...region0Levels, ...region1Levels, ...region2Levels, ...region3Levels, ...region4Levels, ...region5Levels, ...region6Levels, ...region7Levels, ...region8Levels, ...sideSecurityLevels].map(requireNumberConversion).map(rejectDummyLoops);
+export const levels: Level[] = [...region0Levels, ...region1Levels, ...region2Levels, ...region3Levels, ...region4Levels, ...region5Levels, ...region6Levels, ...region7Levels, ...region8Levels, ...sideSecurityLevels, ...cyberRangeLevels].map(requireNumberConversion).map(rejectDummyLoops);
 export { glossary, type GlossaryTerm } from './glossary';
 
 /** Languages a concept can be played in (`Concept.languages`, or every playable language). */
@@ -71,17 +72,17 @@ export function conceptLanguages(concept: Concept): readonly Language[] {
 /** The world map as seen in one language: concepts restricted to other languages are left out. */
 export function conceptsFor(language: Language): Concept[] {
   if (language === 'cybersecurity') {
-    return concepts.filter((c) => c.region === 10);
+    return concepts.filter((c) => isSecurityRegion(c.region));
   }
-  return concepts.filter((c) => c.region !== 10 && conceptLanguages(c).includes(language));
+  return concepts.filter((c) => !isSecurityRegion(c.region) && conceptLanguages(c).includes(language));
 }
 
 /** Levels that exist in one language (Web Pages levels are JavaScript only). */
 export function levelsFor(language: Language): Level[] {
   if (language === 'cybersecurity') {
-    return sideSecurityLevels;
+    return [...sideSecurityLevels, ...cyberRangeLevels];
   }
   // Security concepts are hidden from the programming languages by region, same as `conceptsFor`.
-  const securityConcepts = new Set(concepts.filter((c) => c.region === 10).map((c) => c.id));
+  const securityConcepts = new Set(concepts.filter((c) => isSecurityRegion(c.region)).map((c) => c.id));
   return levels.filter((l) => !securityConcepts.has(l.conceptId) && levelLanguages(l).includes(language));
 }

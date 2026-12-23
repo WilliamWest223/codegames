@@ -82,6 +82,7 @@ export const REGION_STORY: Record<number, { system: string; beat: string }> = {
   7: { system: 'Star charts', beat: 'The charts are a tangle of routes and costs. Build trees and graphs, and find the cheapest way home.' },
   8: { system: 'Ship display', beat: 'The bridge screen is blank. Build its pages, buttons and forms with the DOM.' },
   10: { system: 'Security systems', beat: 'Someone has been probing the ship\'s systems. Lock them down.' },
+  11: { system: 'Training deck', beat: 'Two practice systems with real kinds of holes. Agree the rules first, then fix them.' },
 };
 
 /**
