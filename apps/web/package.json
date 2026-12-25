@@ -28,20 +28,20 @@
     "@fontsource/instrument-sans": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
     "@lezer/highlight": "^1.2.5",
-    "@supabase/supabase-js": "^2.120.0",
-    "marked": "^18.1.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "marked": "^18.4.2",
     "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.9.0",
+    "react-router-dom": "^7.18.8",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
